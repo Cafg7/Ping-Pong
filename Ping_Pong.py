@@ -15,24 +15,42 @@ paso_y = 1  # 1 mueve hacia abajo; -1 mueve hacia arriba.
 control_1 = ""  # Orden que introduce el jugador 1.
 control_2 = ""  # Orden que introduce el jugador 2.
 
+# Uso esta función para mostrar la cancha sin cambiar las posiciones ni el marcador.
+def dibujar_cancha(ancho, alto, pelota_x, pelota_y, paleta_1, paleta_2):
+    centro = ancho / 2
+    for fila in range(alto + 1):
+        dibujo = ""
+        for columna in range(ancho + 1):
+            if fila == pelota_y and columna == pelota_x:
+                dibujo = dibujo + "o "
+            elif columna == 1 and fila >= paleta_1 - 1 and fila <= paleta_1 + 1:
+                dibujo = dibujo + "| "
+            elif columna == ancho - 1 and fila >= paleta_2 - 1 and fila <= paleta_2 + 1:
+                dibujo = dibujo + "| "
+            elif columna == centro:
+                dibujo = dibujo + ": "
+            else:
+                dibujo = dibujo + "  "
+        print(dibujo)
+
+
 # Instrucciones para los dos jugadores.
 print("PING-PONG POR TURNOS")
 print("Jugador 1: w = subir, s = bajar, 0 = quedarse")
 print("Jugador 2: i = subir, k = bajar, 0 = quedarse")
 print("Cada paleta ocupa tres filas: su centro, una arriba y una abajo.")
-print("La pelota avanza una casilla por turno. Gana quien llega a 5.")
+print("La pelota avanza una casilla por turno válido. Gana quien llega a 5.")
 
 # INICIO DE LA PARTIDA: cada vuelta es un turno; termina cuando alguien llega a 5 puntos.
 while puntos_1 < meta and puntos_2 < meta:
     print("Marcador:", puntos_1, "-", puntos_2)
-    print("Pelota: columna", pelota_x, "fila", pelota_y)
-    print("Centro paleta 1:", paleta_1, "Centro paleta 2:", paleta_2)
+    dibujar_cancha(ancho, alto, pelota_x, pelota_y, paleta_1, paleta_2)
     control_1 = input("Jugador 1 (w/s/0): ")
     control_2 = input("Jugador 2 (i/k/0): ")
 
-    # Solo avanzar si ambos controles son validos.
+    # Valido las dos órdenes antes de mover las paletas y la pelota.
     if (control_1 == "w" or control_1 == "s" or control_1 == "0") and (control_2 == "i" or control_2 == "k" or control_2 == "0"):
-        # Mover las paletas sin salir de sus limites.
+        # Muevo las paletas sin que salgan de la cancha.
         if control_1 == "w" and paleta_1 > 1:
             paleta_1 = paleta_1 - 1
         elif control_1 == "s" and paleta_1 < alto - 1:
@@ -43,7 +61,7 @@ while puntos_1 < meta and puntos_2 < meta:
         elif control_2 == "k" and paleta_2 < alto - 1:
             paleta_2 = paleta_2 + 1
 
-        # La pelota avanza una casilla por turno valido.
+        # La pelota avanza una casilla por turno válido.
         pelota_x = pelota_x + paso_x
         pelota_y = pelota_y + paso_y
 
@@ -52,7 +70,7 @@ while puntos_1 < meta and puntos_2 < meta:
             paso_y = -paso_y
             print("Rebote en borde superior o inferior.")
 
-        # Cada paleta ocupa su fila central y una fila a cada lado.
+        # Cada paleta ocupa su fila central, una fila arriba y otra abajo.
         if pelota_x == 1 and paso_x == -1:
             if pelota_y >= paleta_1 - 1 and pelota_y <= paleta_1 + 1:
                 paso_x = 1
@@ -70,7 +88,7 @@ while puntos_1 < meta and puntos_2 < meta:
             puntos_1 = puntos_1 + 1
             print("Punto para jugador 1.")
 
-        # Tras un punto, centrar las posiciones si la partida continua.
+        # Después de un punto, vuelvo a centrar la pelota y las paletas si la partida continúa.
         if (pelota_x == 0 or pelota_x == ancho) and puntos_1 < meta and puntos_2 < meta:
             pelota_x = 6
             pelota_y = 4
@@ -80,9 +98,9 @@ while puntos_1 < meta and puntos_2 < meta:
             paso_y = 1
             print("Nuevo saque desde el centro.")
     else:
-        print("Control incorrecto. No se movio ninguna paleta ni la pelota.")
+        print("Control incorrecto. No se movió ninguna paleta ni la pelota.")
 
-# Mostrar el resultado al salir del bucle.
+# Muestro el resultado al salir del bucle.
 print("Marcador final:", puntos_1, "-", puntos_2)
 if puntos_1 == meta:
     print("Ganador: jugador 1.")
